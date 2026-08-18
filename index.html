@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Casino Roulette</title>
+    <!-- Подключаем библиотеку Telegram -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        body {
+            font-family: sans-serif;
+            background-color: var(--tg-theme-bg-color, #1e1e1e);
+            color: var(--tg-theme-text-color, #ffffff);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+        h1 { margin-bottom: 10px; }
+        .roulette-box {
+            width: 150px;
+            height: 150px;
+            background-color: #888;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            font-weight: bold;
+            transition: background-color 0.1s;
+            margin-bottom: 20px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+        input {
+            padding: 10px;
+            border-radius: 10px;
+            border: none;
+            width: 80%;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 16px;
+        }
+        .buttons {
+            display: flex;
+            gap: 15px;
+        }
+        button {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            color: white;
+        }
+        .btn-red { background-color: #e74c3c; }
+        .btn-black { background-color: #2c3e50; }
+        button:active { transform: scale(0.95); }
+    </style>
+</head>
+<body>
+
+    <h1>Делай ставку!</h1>
+    <div class="roulette-box" id="roulette">?</div>
+    
+    <input type="number" id="betAmount" placeholder="Сумма ставки (например, 100)" min="1">
+    
+    <div class="buttons">
+        <button class="btn-red" onclick="spin('red')">Красное</button>
+        <button class="btn-black" onclick="spin('black')">Черное</button>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand(); // Открываем на весь экран
+
+        const roulette = document.getElementById('roulette');
+        const betInput = document.getElementById('betAmount');
+        let isSpinning = false;
+
+        function spin(chosenColor) {
+            const bet = parseInt(betInput.value);
+            if (!bet || bet <= 0) {
+                tg.showAlert("Введите корректную сумму ставки!");
+                return;
+            }
+            if (isSpinning) return;
+            isSpinning = true;
+
+            // Имитация вращения рулетки
+            let colors = ['#e74c3c', '#2c3e50']; // Красный и черный
+            let texts = ['🔴', '⚫️'];
+            let ticks = 0;
+            const maxTicks = 20; // Сколько раз мигнет
+            
+            let interval = setInterval(() => {
+                let randomIndex = Math.floor(Math.random() * 2);
+                roulette.style.backgroundColor = colors[randomIndex];
+                roulette.innerText = texts[randomIndex];
+                ticks++;
+
+                if (ticks >= maxTicks) {
+                    clearInterval(interval);
+                    // Отправляем данные обратно в бота
+                    const data = JSON.stringify({
+                        bet: bet,
+                        color: chosenColor
+                    });
+                    tg.sendData(data); // Закрывает WebApp и шлет сообщение боту
+                }
+            }, 100); // Скорость мигания (100мс)
+        }
+    </script>
+</body>
+</html>
